@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "X Bookmark Exporter",
+  "description": "Export your bookmarked tweets from X/Twitter to JSON or CSV.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "Bookmark Exporter",
+    "default_popup": "popup/popup.html"
+  },
+  "permissions": [
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

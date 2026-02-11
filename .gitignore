@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Local extension packaging artifacts
+*.zip
+
+# IDE/editor
+.vscode/
+.idea/

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>X Bookmark Exporter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>X Bookmark Exporter</h1>
+      <p class="hint">Open <strong>x.com/i/bookmarks</strong> before exporting.</p>
+
+      <label>
+        Max tweets
+        <input id="maxTweets" type="number" min="1" max="5000" value="30" />
+      </label>
+
+      <label>
+        Scroll delay (ms)
+        <input id="scrollDelayMs" type="number" min="250" max="5000" step="50" value="1200" />
+      </label>
+
+      <label>
+        Stop after empty scrolls
+        <input id="maxIdleScrolls" type="number" min="1" max="30" value="6" />
+      </label>
+
+      <label>
+        Export format
+        <select id="format">
+          <option value="json" selected>JSON</option>
+          <option value="csv">CSV</option>
+        </select>
+      </label>
+
+      <button id="exportBtn" type="button">Export Bookmarks</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
