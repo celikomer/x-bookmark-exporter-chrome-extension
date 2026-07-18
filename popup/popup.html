@@ -35,9 +35,19 @@
       </label>
 
       <button id="exportBtn" type="button">Export Bookmarks</button>
+
+      <hr />
+
+      <h2>Convert Xquik JSON</h2>
+      <p class="hint">Choose a saved Xquik tweet response. Processing stays in your browser.</p>
+      <label>
+        Xquik JSON file
+        <input id="importFile" type="file" accept=".json,application/json" />
+      </label>
+      <button id="importBtn" type="button">Convert Xquik JSON</button>
       <p id="status" role="status" aria-live="polite"></p>
     </main>
 
-    <script src="popup.js"></script>
+    <script type="module" src="popup.js"></script>
   </body>
 </html>
