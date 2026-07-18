@@ -29,6 +29,7 @@ X does not provide a simple built-in one-click export for bookmarks in everyday 
 - Supports `JSON` and `CSV`
 - Includes media URLs when present
 - Deduplicates tweets by tweet ID while scrolling
+- Converts saved Xquik tweet JSON into the same portable `JSON` or `CSV` record format
 - Local download, no backend service
 
 ## Project status
@@ -40,20 +41,30 @@ X does not provide a simple built-in one-click export for bookmarks in everyday 
 1. Open Chrome and navigate to `chrome://extensions`.
 2. Enable **Developer mode**.
 3. Click **Load unpacked**.
-4. Select this folder:
-   - `/Users/ocelik/Projects/twitter-bookmark`
+4. Select the cloned repository folder.
 5. Open `https://x.com/i/bookmarks` while logged in.
 6. Click the extension icon and choose your settings.
 7. Click **Export Bookmarks**.
 
+### Convert a saved Xquik response
+1. Save a Xquik tweet search or lookup response as JSON.
+2. Open the extension popup and choose the JSON file under **Convert Xquik JSON**.
+3. Select `JSON` or `CSV`, then click **Convert Xquik JSON**.
+
+The extension processes the selected file locally. It does not send the file or call the Xquik API. See the [Xquik API reference](https://docs.xquik.com/api-reference/overview) for supported tweet operations.
+
 ## Repository layout
 ```text
-twitter-bookmark/
+x-bookmark-exporter-chrome-extension/
   content/content.js                  # Bookmark scraping and parsing logic
+  lib/csv-export.mjs                  # CSV serialization and formula safety
+  lib/xquik-import.mjs                # Xquik response normalization
   popup/popup.html                   # Extension popup UI
   popup/popup.css                    # Popup styles
   popup/popup.js                     # Popup behavior + download helpers
+  tests/*.test.mjs                   # Node tests for import and CSV helpers
   manifest.json                      # Chrome extension manifest (MV3)
+  package.json                       # Test command and module configuration
   README.md                          # User and contributor docs
   CONTRIBUTING.md                    # Contribution workflow
   CODE_OF_CONDUCT.md                 # Community behavior policy
@@ -151,9 +162,12 @@ Popup options:
 
 ## Privacy and data handling
 - Data is extracted in-page from your logged-in session.
+- Imported Xquik JSON files are processed locally in the extension popup.
 - Exports are downloaded locally in your browser.
 - This project does not include a remote API server.
 - You are responsible for handling exported files safely.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 ## Limitations
 - DOM scraping can break when X updates its markup.

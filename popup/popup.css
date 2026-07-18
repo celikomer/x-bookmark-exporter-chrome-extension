@@ -19,6 +19,17 @@ h1 {
   margin: 0 0 6px;
 }
 
+h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid #d1d5db;
+}
+
 .hint {
   margin: 0 0 12px;
   font-size: 12px;

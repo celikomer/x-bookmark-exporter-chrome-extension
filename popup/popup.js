@@ -1,4 +1,9 @@
+import { toCsv } from '../lib/csv-export.mjs';
+import { normalizeXquikPayload } from '../lib/xquik-import.mjs';
+
 const exportBtn = document.getElementById('exportBtn');
+const importBtn = document.getElementById('importBtn');
+const importFileEl = document.getElementById('importFile');
 const statusEl = document.getElementById('status');
 
 const maxTweetsEl = document.getElementById('maxTweets');
@@ -8,6 +13,10 @@ const formatEl = document.getElementById('format');
 
 exportBtn.addEventListener('click', () => {
   void runExport();
+});
+
+importBtn.addEventListener('click', () => {
+  void runXquikImport();
 });
 
 function setStatus(message, type = '') {
@@ -23,45 +32,6 @@ function clampNumber(value, min, max, fallback) {
   return Math.max(min, Math.min(max, Math.floor(parsed)));
 }
 
-function escapeCsv(value) {
-  const safe = String(value ?? '');
-  return `"${safe.replace(/"/g, '""')}"`;
-}
-
-function toCsv(tweets) {
-  const headers = [
-    'id',
-    'url',
-    'authorHandle',
-    'authorName',
-    'senderHandle',
-    'senderName',
-    'postedAt',
-    'text',
-    'mediaUrls',
-    'bookmarkCapturedAt'
-  ];
-
-  const rows = tweets.map((tweet) => {
-    return [
-      tweet.id,
-      tweet.url,
-      tweet.authorHandle,
-      tweet.authorName,
-      tweet.senderHandle || tweet.authorHandle,
-      tweet.senderName || tweet.authorName,
-      tweet.postedAt,
-      tweet.text,
-      (tweet.mediaUrls || []).join(' | '),
-      tweet.bookmarkCapturedAt
-    ]
-      .map(escapeCsv)
-      .join(',');
-  });
-
-  return [headers.join(','), ...rows].join('\n');
-}
-
 function downloadTextFile(filename, content, mimeType) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -72,6 +42,19 @@ function downloadTextFile(filename, content, mimeType) {
   link.click();
 
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function downloadTweets(tweets, meta, baseName) {
+  if (formatEl.value === 'csv') {
+    downloadTextFile(`${baseName}.csv`, toCsv(tweets), 'text/csv;charset=utf-8');
+    return;
+  }
+
+  downloadTextFile(
+    `${baseName}.json`,
+    JSON.stringify({ meta, tweets }, null, 2),
+    'application/json;charset=utf-8'
+  );
 }
 
 async function runExport() {
@@ -105,24 +88,51 @@ async function runExport() {
     }
 
     const { tweets, meta } = response;
-    const format = formatEl.value;
     const stamp = new Date().toISOString().replace(/[.:]/g, '-');
     const baseName = `x-bookmarks-${stamp}`;
-
-    if (format === 'csv') {
-      downloadTextFile(`${baseName}.csv`, toCsv(tweets), 'text/csv;charset=utf-8');
-    } else {
-      downloadTextFile(
-        `${baseName}.json`,
-        JSON.stringify({ meta, tweets }, null, 2),
-        'application/json;charset=utf-8'
-      );
-    }
+    downloadTweets(tweets, meta, baseName);
 
     setStatus(`Exported ${tweets.length} bookmarked tweets.`, 'success');
   } catch (error) {
     setStatus(error.message || String(error), 'error');
   } finally {
     exportBtn.disabled = false;
+  }
+}
+
+async function runXquikImport() {
+  importBtn.disabled = true;
+  setStatus('Import running...');
+
+  try {
+    const file = importFileEl.files?.[0];
+    if (!file) {
+      throw new Error('Choose an Xquik JSON file first.');
+    }
+
+    const capturedAt = new Date().toISOString();
+    const payload = JSON.parse(await file.text());
+    const tweets = normalizeXquikPayload(payload, capturedAt);
+    if (tweets.length === 0) {
+      throw new Error('No tweet records found in the selected Xquik JSON file.');
+    }
+
+    const stamp = capturedAt.replace(/[.:]/g, '-');
+    const baseName = `xquik-tweets-${stamp}`;
+    downloadTweets(
+      tweets,
+      {
+        exportedAt: capturedAt,
+        source: 'xquik',
+        count: tweets.length
+      },
+      baseName
+    );
+
+    setStatus(`Converted ${tweets.length} Xquik tweets.`, 'success');
+  } catch (error) {
+    setStatus(error.message || String(error), 'error');
+  } finally {
+    importBtn.disabled = false;
   }
 }
